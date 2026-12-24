@@ -1,15 +1,33 @@
-<p align="center">
-  <img src="assets/cover.png" alt="nfe-toolkit · Verde Terminal cover" width="100%" />
-</p>
+<p align="center"><img src="assets/gavi/cover-en.png" alt="GaviNota" width="100%"></p>
 
-# nfe-toolkit
+<h1 align="center">GaviNota</h1>
+<p align="center"><b>Automates incoming invoices: receives, checks and reconciles on its own.</b></p>
 
-[![CI](https://github.com/gavicode/nfe-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/gavicode/nfe-toolkit/actions/workflows/ci.yml)
+<div align="center">
+
+[![CI](https://github.com/gavicode/GaviNota/actions/workflows/ci.yml/badge.svg)](https://github.com/gavicode/GaviNota/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20to%203.13-blue)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-English | [Português](README.pt-BR.md)
+</div>
+
+<p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
+
+## ▶ See it working
+
+<a href="https://gavicode.github.io/assets/video/nfe.mp4"><img src="assets/gavi/demo.gif" alt="GaviNota demo" width="100%"></a>
+
+<sub>Click to watch the full video · 100% fictional data</sub>
+
+## In 30 seconds
+
+| | |
+|---|---|
+| **The problem** | Invoices (NF-e) typed by hand: slow, costly and error-prone. |
+| **What it does** | Reads the invoice XML, validates it and reconciles it with what was bought. |
+| **The result** | The team only reviews mismatches; the rest flows in by itself. |
+| **Who it's for** | Finance, tax and purchasing teams that receive many invoices a month. |
 
 Validate, inspect, organize and reconcile Brazilian e-invoice (NF-e / NFC-e) XML files from the
 command line or from Python. Standard library only, nothing to install besides the package itself.
@@ -33,14 +51,14 @@ with one command, and the same functions are available as a library.
 Requires Python 3.10 or newer.
 
 ```bash
-pip install git+https://github.com/gavicode/nfe-toolkit.git
+pip install git+https://github.com/gavicode/GaviNota.git
 ```
 
 Or from a clone:
 
 ```bash
-git clone https://github.com/gavicode/nfe-toolkit.git
-cd nfe-toolkit
+git clone https://github.com/gavicode/GaviNota.git
+cd GaviNota
 pip install .
 ```
 
