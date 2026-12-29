@@ -6,7 +6,7 @@ protocol) and other envelopes, as long as an ``infNFe`` element is present.
 
 from __future__ import annotations
 
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405
 from collections.abc import Iterator
 from dataclasses import dataclass, fields
 from decimal import Decimal, InvalidOperation
@@ -74,14 +74,28 @@ def ler_nota(path: str | Path) -> Nota:
     return ler_nota_bytes(caminho.read_bytes(), arquivo=caminho)
 
 
+class _DoctypeError(ValueError):
+    pass
+
+
+class _NoDoctype(ET.TreeBuilder):
+    """Stops at the DOCTYPE, before any entity is declared, whatever the file encoding is."""
+
+    def doctype(self, name: str, pubid: str | None, system: str | None) -> None:
+        raise _DoctypeError
+
+
 def ler_nota_bytes(dados: bytes, arquivo: Path | None = None) -> Nota:
     """Parse XML content already loaded in memory."""
     nome = str(arquivo) if arquivo else "<memory>"
-    if b"<!DOCTYPE" in dados or b"<!ENTITY" in dados:
-        raise NotaInvalidaError(f"{nome}: DTD and entity declarations are not allowed")
     try:
-        raiz = ET.fromstring(dados)
-    except ET.ParseError as erro:
+        if b"<!DOCTYPE" in dados or b"<!ENTITY" in dados:
+            raise _DoctypeError
+        # the byte search does not see UTF-16, so the parser refuses the DOCTYPE as well
+        raiz = ET.fromstring(dados, parser=ET.XMLParser(target=_NoDoctype()))  # nosec B314
+    except _DoctypeError:
+        raise NotaInvalidaError(f"{nome}: DTD and entity declarations are not allowed") from None
+    except (ET.ParseError, ValueError, LookupError) as erro:  # the last two: unknown encoding
         raise NotaInvalidaError(f"{nome}: malformed XML ({erro})") from None
 
     inf = _primeiro(raiz, "infNFe")
@@ -180,7 +194,7 @@ def _chave_do_documento(inf: ET.Element, inf_prot: ET.Element | None) -> str | N
 
 
 def _inteiro(texto: str | None) -> int | None:
-    if texto is None or not texto.isdigit():
+    if texto is None or not (texto.isascii() and texto.isdigit()):
         return None
     return int(texto)
 

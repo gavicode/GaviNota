@@ -112,6 +112,26 @@ def test_dtd_e_entidades_recusados():
         ler_nota_bytes(xml)
 
 
+def test_serie_com_digito_estranho_fica_vazia():
+    xml = montar_xml(montar_chave()).replace("<serie>1<", "<serie>\u00b2<")
+    assert "\u00b2" in xml
+    assert ler_nota_bytes(xml.encode()).serie is None
+
+
+@pytest.mark.parametrize("nome", ["UTF-7", "nao-existe"])
+def test_codificacao_desconhecida_e_erro_da_nota(nome):
+    with pytest.raises(NotaInvalidaError, match="malformed"):
+        ler_nota_bytes(f'<?xml version="1.0" encoding="{nome}"?><NFe/>'.encode())
+
+
+@pytest.mark.parametrize("codificacao", ["utf-8", "utf-16", "utf-16-le", "utf-16-be"])
+def test_recusa_doctype_em_qualquer_codificacao(codificacao):
+    bom = "\ufeff" if codificacao.endswith("e") else ""
+    xml = bom + '<!DOCTYPE x [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;">]><NFe><infNFe Id="&b;"/></NFe>'
+    with pytest.raises(NotaInvalidaError, match="DTD"):
+        ler_nota_bytes(xml.encode(codificacao))
+
+
 def test_arquivo_inexistente(tmp_path):
     with pytest.raises(OSError):
         ler_nota(tmp_path / "nao-existe.xml")
